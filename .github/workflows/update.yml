@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SING_BOX_VERSION: "1.11.4"
+  SING_BOX_VERSION: "1.14.5"
 
 jobs:
   build:
@@ -88,22 +88,3 @@ jobs:
           git commit -q -m "Rules ${{ env.DATE }}"
           git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git push --force origin rule-set
-
-      - name: Create Release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: v${{ env.DATE }}
-          name: Rules ${{ env.DATE }}
-          files: publish/*.srs
-          body_path: conversion-stats.md
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Delete Older Releases
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release list --limit 100 --json tagName -q '.[].tagName' | \
-          sort -rV | \
-          tail -n +3 | \
-          xargs -I {} gh release delete "{}" -y --cleanup-tag || true
